@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIF Master</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6366f1; --primary-dark: #4f46e5; --secondary: #f8fafc;
+            --accent: #10b981; --dark: #1e293b; --light: #f1f5f9;
+            --gray: #94a3b8; --border: #e2e8f0;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --radius: 12px; --radius-sm: 8px;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--dark); min-height: 100vh; line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: white; padding: 20px; border-radius: var(--radius);
+            margin-bottom: 30px; box-shadow: var(--shadow);
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative; overflow: hidden;
+        }
+        header::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon {
+            width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px;
+        }
+        .logo-text h1 { font-size: 24px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+        .logo-text p { font-size: 14px; color: var(--gray); }
+        .auth-section, .tools-section, .upload-section, .edit-controls, .result-section {
+            background: white; padding: 30px; border-radius: var(--radius);
+            box-shadow: var(--shadow); margin-bottom: 30px;
+        }
+        .auth-header { text-align: center; margin-bottom: 25px; }
+        .auth-header h2 { font-size: 22px; font-weight: 600; color: var(--dark); margin-bottom: 8px; }
+        .auth-header p { color: var(--gray); font-size: 15px; }
+        .auth-tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 25px; }
+        .auth-tab {
+            padding: 12px 24px; background: none; border: none; font-size: 15px;
+            font-weight: 500; color: var(--gray); cursor: pointer; position: relative; transition: all 0.3s;
+        }
+        .auth-tab.active { color: var(--primary); }
+        .auth-tab.active::after {
+            content: ''; position: absolute; bottom: -2px; left: 0;
+            width: 100%; height: 2px; background: var(--primary);
+        }
+        .auth-form { display: flex; flex-direction: column; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 14px; font-weight: 500; color: var(--dark); }
+        .form-input {
+            padding: 14px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 15px; transition: all 0.3s;
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+        .auth-buttons { display: flex; gap: 12px; margin-top: 10px; }
+        .btn {
+            padding: 14px 24px; border: none; border-radius: var(--radius-sm); cursor: pointer;
+            font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center;
+            gap: 10px; transition: all 0.3s;
+        }
+        .btn-primary { background: var(--primary); color: white; flex: 1; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2); }
+        .btn-google { background: white; color: var(--dark); border: 2px solid var(--border); flex: 1; }
+        .btn-google:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .user-info {
+            display: flex; align-items: center; gap: 15px; background: var(--light);
+            padding: 12px 20px; border-radius: var(--radius-sm);
+        }
+        .avatar {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 18px;
+        }
+        .user-details h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+        .user-details p { font-size: 13px; color: var(--gray); }
+        .btn-logout { background: white; color: #ef4444; border: 2px solid #fecaca; padding: 8px 16px; font-size: 14px; }
+        .btn-logout:hover { background: #fee2e2; transform: translateY(-2px); }
+        .section-header { margin-bottom: 30px; }
+        .section-header h2 { font-size: 22px; font-weight: 600; color: var(--dark); margin-bottom: 8px; }
+        .section-header p { color: var(--gray); font-size: 15px; }
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .tool-card {
+            background: var(--light); border-radius: var(--radius); padding: 25px;
+            cursor: pointer; transition: all 0.3s; border: 2px solid transparent;
+            display: flex; flex-direction: column; align-items: flex-start; height: 100%;
+        }
+        .tool-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: var(--primary); background: white; }
+        .tool-icon {
+            width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px; color: white; font-size: 24px;
+        }
+        .tool-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; color: var(--dark); }
+        .tool-card p { font-size: 14px; color: var(--gray); margin-bottom: 20px; flex-grow: 1; }
+        .tool-arrow { color: var(--primary); font-size: 18px; transition: transform 0.3s; }
+        .tool-card:hover .tool-arrow { transform: translateX(5px); }
+        .upload-section { text-align: center; }
+        .upload-area {
+            border: 3px dashed var(--border); border-radius: var(--radius); padding: 50px 30px;
+            margin: 25px 0; transition: all 0.3s; cursor: pointer; background: var(--light);
+        }
+        .upload-area:hover, .upload-area.dragover { border-color: var(--primary); background: rgba(99, 102, 241, 0.05); }
+        .upload-icon { font-size: 48px; color: var(--primary); margin-bottom: 20px; }
+        .upload-area h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; color: var(--dark); }
+        .upload-area p { color: var(--gray); margin-bottom: 20px; }
+        .file-input { display: none; }
+        .btn-upload {
+            background: var(--primary); color: white; padding: 14px 30px; border-radius: var(--radius-sm);
+            display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s;
+        }
+        .btn-upload:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2); }
+        .preview-container {
+            margin-top: 30px; max-width: 100%; overflow: hidden;
+            border-radius: var(--radius-sm); box-shadow: var(--shadow);
+        }
+        .preview-container img, .preview-container video { max-width: 100%; max-height: 300px; border-radius: var(--radius-sm); }
+        .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin: 25px 0; }
+        .control-card {
+            background: var(--light); padding: 20px; border-radius: var(--radius-sm);
+            border-left: 4px solid var(--primary);
+        }
+        .control-card h4 {
+            font-size: 16px; font-weight: 600; margin-bottom: 15px; color: var(--dark);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .control-card h4 i { color: var(--primary); }
+        .control-input {
+            width: 100%; padding: 12px 16px; border: 2px solid var(--border);
+            border-radius: var(--radius-sm); font-size: 15px; transition: all 0.3s;
+        }
+        .control-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+        .btn-process {
+            background: var(--accent); color: white; padding: 16px 40px; font-size: 16px;
+            border-radius: var(--radius-sm); display: flex; align-items: center; gap: 12px;
+            margin: 0 auto; transition: all 0.3s;
+        }
+        .btn-process:hover { background: #0da271; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(16, 185, 129, 0.2); }
+        .result-section { text-align: center; }
+        .result-header {
+            display: flex; align-items: center; justify-content: center;
+            gap: 15px; margin-bottom: 25px;
+        }
+        .result-icon {
+            width: 50px; height: 50px; background: linear-gradient(135deg, var(--accent), #34d399);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 24px;
+        }
+        .result-header h2 { font-size: 22px; font-weight: 600; color: var(--dark); }
+        .result-gif {
+            max-width: 100%; max-height: 400px; border-radius: var(--radius);
+            box-shadow: var(--shadow-lg); margin: 20px 0;
+        }
+        .result-actions { display: flex; gap: 15px; justify-content: center; margin-top: 25px; flex-wrap: wrap; }
+        .btn-download {
+            background: var(--primary); color: white; padding: 14px 30px;
+            border-radius: var(--radius-sm); text-decoration: none; font-weight: 600;
+            display: flex; align-items: center; gap: 10px; transition: all 0.3s;
+        }
+        .btn-download:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2); }
+        .btn-new {
+            background: white; color: var(--dark); padding: 14px 30px;
+            border-radius: var(--radius-sm); text-decoration: none; font-weight: 600;
+            display: flex; align-items: center; gap: 10px; border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+        .btn-new:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .message {
+            padding: 16px 20px; border-radius: var(--radius-sm); margin-top: 20px;
+            display: none; align-items: center; gap: 12px;
+        }
+        .message i { font-size: 18px; }
+        .success { background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        footer { text-align: center; margin-top: 40px; padding: 20px; color: var(--gray); font-size: 14px; }
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            header { flex-direction: column; gap: 20px; text-align: center; }
+            .tools-grid { grid-template-columns: 1fr; }
+            .auth-buttons { flex-direction: column; }
+            .result-actions { flex-direction: column; align-items: center; }
+            .btn-download, .btn-new { width: 100%; justify-content: center; }
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .spinner {
+            display: inline-block; width: 20px; height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 50%;
+            border-top-color: white; animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-film"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Ezgif Maker Clone</h1>
+                    <p>Create, edit, and convert GIFs easily</p>
+                </div>
+            </div>
+            <div id="userInfo" class="user-info" style="display: none;">
+                <div class="avatar" id="userAvatar">U</div>
+                <div class="user-details">
+                    <h3 id="userName">User</h3>
+                    <p id="userEmail">user@example.com</p>
+                </div>
+                <button onclick="logout()" class="btn btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Authentication Section -->
+        <section class="auth-section fade-in" id="authSection">
+            <div class="auth-header">
+                <h2>Welcome to Ezgif Maker</h2>
+                <p>Sign in to create and manage your GIFs</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="showAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="showAuthTab('register')">Register</button>
+            </div>
+            
+            <div id="loginForm">
+                <div class="auth-form">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                    </div>
+                    <div class="auth-buttons">
+                        <button onclick="login()" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                        <button onclick="googleLogin()" class="btn btn-google">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="registerForm" style="display: none;">
+                <div class="auth-form">
+                    <div class="form-group">
+                        <label for="regEmail">Email Address</label>
+                        <input type="email" id="regEmail" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" class="form-input" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" class="form-input" placeholder="Confirm your password" required>
+                    </div>
+                    <div class="auth-buttons">
+                        <button onclick="register()" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Register
+                        </button>
+                        <button onclick="googleLogin()" class="btn btn-google">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="authMessage" class="message"></div>
+        </section>
+
+        <!-- Tools Section -->
+        <section class="tools-section fade-in" id="toolsSection" style="display: none;">
+            <div class="section-header">
+                <h2>Choose Your GIF Tool</h2>
+                <p>Select from our collection of powerful GIF creation and editing tools</p>
+            </div>
+            
+            <div class="tools-grid">
+                <div class="tool-card" onclick="selectTool('videoToGif')">
+                    <div class="tool-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3>Video to GIF</h3>
+                    <p>Convert video files to high-quality animated GIFs with customizable settings</p>
+                    <div class="tool-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="tool-card" onclick="selectTool('photoToGif')">
+                    <div class="tool-icon">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <h3>Photos to GIF</h3>
+                    <p>Create animated GIFs from multiple images with smooth transitions</p>
+                    <div class="tool-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="tool-card" onclick="selectTool('editGif')">
+                    <div class="tool-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h3>Edit GIF</h3>
+                    <p>Crop, resize, add text, adjust speed, and optimize existing GIFs</p>
+                    <div class="tool-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="tool-card" onclick="selectTool('reverseGif')">
+                    <div class="tool-icon">
+                        <i class="fas fa-redo-alt"></i>
+                    </div>
+                    <h3>Reverse GIF</h3>
+                    <p>Reverse the animation direction of any GIF with a single click</p>
+                    <div class="tool-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section class="upload-section fade-in" id="uploadSection" style="display: none;">
+            <div class="section-header">
+                <h2 id="uploadTitle">Upload File</h2>
+                <p id="uploadDescription">Select or drag and drop your file to get started</p>
+            </div>
+            
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3 id="uploadMessage">Choose a file or drag it here</h3>
+                <p id="fileTypeInfo">Supported formats: MP4, MOV, AVI, GIF, JPG, PNG</p>
+                <div class="btn-upload">
+                    <i class="fas fa-folder-open"></i> Browse Files
+                </div>
+            </div>
+            
+            <input type="file" id="fileInput" class="file-input">
+            
+            <div class="preview-container" id="previewContainer"></div>
+        </section>
+
+        <!-- Edit Controls -->
+        <section class="edit-controls fade-in" id="editControls" style="display: none;">
+            <div class="section-header">
+                <h2>Customize Your GIF</h2>
+                <p>Adjust settings to create the perfect GIF</p>
+            </div>
+            
+            <div id="editOptions" class="controls-grid"></div>
+            
+            <button onclick="processGif()" class="btn btn-process">
+                <i class="fas fa-magic"></i> Create GIF
+            </button>
+        </section>
+
+        <!-- Result Section -->
+        <section class="result-section fade-in" id="resultSection" style="display: none;">
+            <div class="result-header">
+                <div class="result-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h2>Your GIF is Ready!</h2>
+            </div>
+            
+            <img id="resultGif" class="result-gif" alt="Result GIF">
+            
+            <div class="result-actions">
+                <a href="#" id="downloadLink" class="btn-download">
+                    <i class="fas fa-download"></i> Download GIF
+                </a>
+                <a href="#" onclick="resetApp()" class="btn-new">
+                    <i class="fas fa-plus"></i> Create Another GIF
+                </a>
+            </div>
+        </section>
+        
+        <footer>
+            <p>© 2023 Ezgif Maker Clone | Made with <i class="fas fa-heart" style="color: #ef4444;"></i> for GIF enthusiasts</p>
+        </footer>
+    </div>
+
+    <!-- Firebase SDK (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-analytics-compat.js"></script>
+
+    <script>
+        // Your specific Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGRNrV_Jk7IMNVgkamzctHrrdI5HQwSBY",
+            authDomain: "fghhv-17f06.firebaseapp.com",
+            projectId: "fghhv-17f06",
+            storageBucket: "fghhv-17f06.firebasestorage.app",
+            messagingSenderId: "1095397834374",
+            appId: "1:1095397834374:web:c5696b73f020a68e661b07",
+            measurementId: "G-8YGZT1V6QS"
+        };
+
+        // Initialize Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+        const analytics = firebase.analytics();
+
+        let currentUser = null;
+        let selectedTool = null;
+        let uploadedFile = null;
+        let currentFileType = null;
+
+        // Check authentication state
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                showUserInfo();
+                await loadAdminSettings();
+            } else {
+                currentUser = null;
+                hideUserInfo();
+            }
+        });
+
+        // Load admin settings from Firestore
+        async function loadAdminSettings() {
+            try {
+                const doc = await db.collection('adminSettings').doc('oauthSettings').get();
+                if (doc.exists) {
+                    console.log("Admin settings loaded");
+                }
+            } catch (error) {
+                console.error("Error loading admin settings:", error);
+            }
+        }
+
+        // Show user info when logged in
+        function showUserInfo() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('toolsSection').style.display = 'block';
+            document.getElementById('userInfo').style.display = 'flex';
+            
+            const userName = currentUser.displayName || currentUser.email.split('@')[0];
+            document.getElementById('userName').textContent = userName;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userAvatar').textContent = userName[0].toUpperCase();
+        }
+
+        // Hide user info when logged out
+        function hideUserInfo() {
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('toolsSection').style.display = 'none';
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('editControls').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'none';
+            
+            // Reset to login tab
+            showAuthTab('login');
+        }
+
+        // Show login or register tab
+        function showAuthTab(tab) {
+            const loginTab = document.querySelector('.auth-tab:nth-child(1)');
+            const registerTab = document.querySelector('.auth-tab:nth-child(2)');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+            } else {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.style.display = 'block';
+                loginForm.style.display = 'none';
+            }
+        }
+
+        // Email/Password Login
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('authMessage');
+            const loginBtn = event.currentTarget;
+            const originalText = loginBtn.innerHTML;
+
+            try {
+                loginBtn.innerHTML = '<span class="spinner"></span> Logging in...';
+                loginBtn.disabled = true;
+                
+                await auth.signInWithEmailAndPassword(email, password);
+                messageDiv.innerHTML = '<i class="fas fa-check-circle"></i> Login successful!';
+                messageDiv.className = "message success";
+                messageDiv.style.display = 'flex';
+            } catch (error) {
+                messageDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error.message}`;
+                messageDiv.className = "message error";
+                messageDiv.style.display = 'flex';
+            } finally {
+                loginBtn.innerHTML = originalText;
+                loginBtn.disabled = false;
+            }
+        }
+
+        // Email/Password Registration
+        async function register() {
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const messageDiv = document.getElementById('authMessage');
+            const registerBtn = event.currentTarget;
+            const originalText = registerBtn.innerHTML;
+
+            if (password !== confirmPassword) {
+                messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Passwords do not match';
+                messageDiv.className = "message error";
+                messageDiv.style.display = 'flex';
+                return;
+            }
+
+            try {
+                registerBtn.innerHTML = '<span class="spinner"></span> Creating account...';
+                registerBtn.disabled = true;
+                
+                await auth.createUserWithEmailAndPassword(email, password);
+                messageDiv.innerHTML = '<i class="fas fa-check-circle"></i> Registration successful!';
+                messageDiv.className = "message success";
+                messageDiv.style.display = 'flex';
+            } catch (error) {
+                messageDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error.message}`;
+                messageDiv.className = "message error";
+                messageDiv.style.display = 'flex';
+            } finally {
+                registerBtn.innerHTML = originalText;
+                registerBtn.disabled = false;
+            }
+        }
+
+        // Google Login
+        async function googleLogin() {
+            const messageDiv = document.getElementById('authMessage');
+            const googleBtn = event.currentTarget;
+            const originalText = googleBtn.innerHTML;
+            
+            try {
+                googleBtn.innerHTML = '<span class="spinner"></span> Connecting...';
+                googleBtn.disabled = true;
+                
+                const provider = new firebase.auth.GoogleAuthProvider();
+                await auth.signInWithPopup(provider);
+                messageDiv.innerHTML = '<i class="fas fa-check-circle"></i> Google login successful!';
+                messageDiv.className = "message success";
+                messageDiv.style.display = 'flex';
+            } catch (error) {
+                messageDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error.message}`;
+                messageDiv.className = "message error";
+                messageDiv.style.display = 'flex';
+            } finally {
+                googleBtn.innerHTML = originalText;
+                googleBtn.disabled = false;
+            }
+        }
+
+        function logout() {
+            auth.signOut();
+            document.getElementById('authMessage').style.display = 'none';
+        }
+
+        function selectTool(tool) {
+            selectedTool = tool;
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('editControls').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+
+            const titles = {
+                'videoToGif': 'Convert Video to GIF',
+                'photoToGif': 'Create GIF from Photos',
+                'editGif': 'Edit Existing GIF',
+                'reverseGif': 'Reverse GIF Animation'
+            };
+
+            const descriptions = {
+                'videoToGif': 'Upload a video file to convert it to an animated GIF',
+                'photoToGif': 'Upload multiple images to create a slideshow GIF',
+                'editGif': 'Upload a GIF to crop, resize, add text, or adjust speed',
+                'reverseGif': 'Upload a GIF to reverse its animation direction'
+            };
+
+            const messages = {
+                'videoToGif': 'Upload a video file (MP4, MOV, AVI, etc.)',
+                'photoToGif': 'Upload multiple image files (JPG, PNG, etc.)',
+                'editGif': 'Upload a GIF file to edit',
+                'reverseGif': 'Upload a GIF file to reverse'
+            };
+
+            const fileTypes = {
+                'videoToGif': 'Supported formats: MP4, MOV, AVI, WebM, MKV',
+                'photoToGif': 'Supported formats: JPG, PNG, BMP, WebP',
+                'editGif': 'Supported format: GIF',
+                'reverseGif': 'Supported format: GIF'
+            };
+
+            document.getElementById('uploadTitle').textContent = titles[tool];
+            document.getElementById('uploadDescription').textContent = descriptions[tool];
+            document.getElementById('uploadMessage').textContent = messages[tool];
+            document.getElementById('fileTypeInfo').textContent = fileTypes[tool];
+
+            const acceptTypes = {
+                'videoToGif': 'video/*',
+                'photoToGif': 'image/*',
+                'editGif': '.gif',
+                'reverseGif': '.gif'
+            };
+
+            document.getElementById('fileInput').setAttribute('accept', acceptTypes[tool]);
+            document.getElementById('fileInput').value = '';
+            document.getElementById('previewContainer').innerHTML = '';
+            uploadedFile = null;
+            document.getElementById('uploadArea').classList.remove('dragover');
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            handleFileUpload(file);
+        });
+
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('dragover'); });
+        uploadArea.addEventListener('dragleave', function(e) { e.preventDefault(); this.classList.remove('dragover'); });
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) { handleFileUpload(file); }
+        });
+
+        function handleFileUpload(file) {
+            uploadedFile = file;
+            currentFileType = file.type;
+            const previewContainer = document.getElementById('previewContainer');
+            previewContainer.innerHTML = '';
+
+            if (file.type.startsWith('video/')) {
+                const video = document.createElement('video');
+                video.controls = true;
+                video.src = URL.createObjectURL(file);
+                video.style.width = '100%';
+                previewContainer.appendChild(video);
+            } else if (file.type.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.style.width = '100%';
+                previewContainer.appendChild(img);
+            }
+            showEditControls();
+        }
+
+        function showEditControls() {
+            const editOptions = document.getElementById('editOptions');
+            editOptions.innerHTML = '';
+
+            switch (selectedTool) {
+                case 'videoToGif':
+                    editOptions.innerHTML = `
+                        <div class="control-card">
+                            <h4><i class="fas fa-clock"></i> Timing</h4>
+                            <div class="form-group"><label>Start Time (seconds)</label><input type="number" id="startTime" class="control-input" value="0" min="0"></div>
+                            <div class="form-group"><label>Duration (seconds)</label><input type="number" id="duration" class="control-input" value="5" min="1"></div>
+                        </div>
+                        <div class="control-card">
+                            <h4><i class="fas fa-tachometer-alt"></i> Quality</h4>
+                            <div class="form-group"><label>Frame Rate (fps)</label><input type="number" id="frameRate" class="control-input" value="10" min="1" max="30"></div>
+                            <div class="form-group"><label>Quality</label><select id="quality" class="control-input"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>
+                        </div>`;
+                    break;
+                case 'photoToGif':
+                    editOptions.innerHTML = `
+                        <div class="control-card">
+                            <h4><i class="fas fa-sliders-h"></i> Animation</h4>
+                            <div class="form-group"><label>Frame Duration (ms)</label><input type="number" id="frameDuration" class="control-input" value="500" min="100" max="5000"></div>
+                            <div class="form-group"><label>Transition Effect</label><select id="transition" class="control-input"><option value="none">None</option><option value="fade">Fade</option><option value="slide">Slide</option></select></div>
+                        </div>`;
+                    break;
+                case 'editGif':
+                    editOptions.innerHTML = `
+                        <div class="control-card">
+                            <h4><i class="fas fa-expand-arrows-alt"></i> Dimensions</h4>
+                            <div class="form-group"><label>Width (px)</label><input type="number" id="gifWidth" class="control-input" value="300" min="50"></div>
+                        </div>`;
+                    break;
+                case 'reverseGif':
+                    editOptions.innerHTML = `<div class="control-card" style="grid-column: 1 / -1; text-align: center;"><h4><i class="fas fa-redo-alt"></i> Reverse GIF</h4><p>Your GIF will be reversed.</p></div>`;
+                    break;
+            }
+            document.getElementById('editControls').style.display = 'block';
+            document.getElementById('editControls').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function processGif() {
+            if (!uploadedFile) {
+                alert('Please upload a file first');
+                return;
+            }
+
+            const processBtn = event.currentTarget;
+            const originalText = processBtn.innerHTML;
+
+            try {
+                processBtn.innerHTML = '<span class="spinner"></span> Processing...';
+                processBtn.disabled = true;
+
+                // Simulate processing delay (Since we don't have a backend here)
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                document.getElementById('resultSection').style.display = 'block';
+                document.getElementById('resultGif').src = URL.createObjectURL(uploadedFile);
+                
+                const downloadLink = document.getElementById('downloadLink');
+                downloadLink.href = URL.createObjectURL(uploadedFile);
+                downloadLink.download = `ezgif_${Date.now()}.gif`;
+
+                // Upload to Firebase Storage
+                try {
+                    const storageRef = storage.ref();
+                    const fileRef = storageRef.child(`gifs/${currentUser.uid}/${Date.now()}_${uploadedFile.name}`);
+                    await fileRef.put(uploadedFile);
+                    console.log('File successfully saved to your Firebase Storage');
+                } catch (error) {
+                    console.error('Error uploading to storage:', error);
+                }
+
+                document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                console.error('Error processing GIF:', error);
+                alert('Error processing GIF. Please try again.');
+            } finally {
+                processBtn.innerHTML = originalText;
+                processBtn.disabled = false;
+            }
+        }
+
+        function resetApp() {
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('editControls').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('previewContainer').innerHTML = '';
+            uploadedFile = null;
+            document.getElementById('toolsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = function() {
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    currentUser = user;
+                    showUserInfo();
+                    loadAdminSettings();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
